@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Team 51 | Next.js Starter",
+  title: "Mood Tune",
   description: "Starter project scaffolded with Next.js and Tailwind CSS.",
 };
 
