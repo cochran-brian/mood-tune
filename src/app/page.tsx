@@ -1,12 +1,4 @@
-"use client";
-
-import { Fredoka } from "next/font/google";
-import { motion } from "framer-motion";
-
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+import LoginButton from "@components/LoginButton"
 
 export default function Home() {
   const playlistPreview = [
@@ -42,9 +34,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="rounded-md border border-white/30 px-4 py-2 text-sm font-semibold transition hover:border-[#FAAB33]">
-              Log in
-            </button>
+            <LoginButton />
           </div>
         </header>
 
