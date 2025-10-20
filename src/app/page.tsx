@@ -1,4 +1,13 @@
-import LoginButton from "@components/LoginButton"
+"use client";
+
+import { Fredoka } from "next/font/google";
+import { motion } from "framer-motion";
+import LoginButton from "@components/LoginButton";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 export default function Home() {
   const playlistPreview = [
