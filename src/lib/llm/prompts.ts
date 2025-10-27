@@ -73,12 +73,14 @@ export const STEP1_SCHEMA = {
         acousticness: { type: "number", minimum: 0, maximum: 1 },
         tempo_bpm: { type: "integer", minimum: 50, maximum: 200 }
       },
-      required: ["valence","energy","danceability","acousticness","tempo_bpm"]
+      required: ["valence","energy","danceability","acousticness","tempo_bpm"],
+      additionalProperties: false
     },
     confidence: { type: "number", minimum: 0, maximum: 1 },
     notes: { type: "string" }
   },
-  required: ["keywords","genres","targets","confidence","notes"]
+  required: ["keywords","context","genres","targets","confidence","notes"],
+  additionalProperties: false
 } as const;
 
 export const STEP1_FEWSHOTS = [
@@ -155,7 +157,17 @@ export const STEP2_SCHEMA = {
     min_tempo: { type: "integer" },
     max_tempo: { type: "integer" }
   },
-  required: ["seed_genres","limit"]
+  required: [
+    "limit",
+    "seed_genres",
+    "target_valence",
+    "target_energy",
+    "target_danceability",
+    "target_acousticness",
+    "min_tempo",
+    "max_tempo",
+  ],
+  additionalProperties: false
 } as const;
 
 export function buildStep2UserMessage(signals: Step1Signals, allowlist: string[]) {

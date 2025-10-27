@@ -1,4 +1,15 @@
-import LoginButton from "@components/LoginButton"
+"use client";
+
+import { useState } from "react";
+import { Fredoka } from "next/font/google";
+import { motion } from "framer-motion";
+import LoginButton from "@components/LoginButton";
+import type { Step1Signals, Step2Params } from "@/lib/llm/prompts";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 const playlistPreview = [
   "1. Best Part (feat. H.E.R.)",
@@ -6,71 +17,57 @@ const playlistPreview = [
   "3. Open Arms (feat. Travis Scott)",
 ];
 
-const SAMPLE_PROMPT = "Low-key R&B tracks for a rainy Sunday afternoon.";
+type PlaylistResult = {
+  signals: Step1Signals;
+  params: Step2Params;
+};
 
-async function logSamplePlaylist() {
-  if (process.env.NODE_ENV === "production") {
-    return;
-  }
+export default function Home() {
+  const [prompt, setPrompt] = useState("");
+  const [lastPrompt, setLastPrompt] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<PlaylistResult | null>(null);
 
-  if (!process.env.OPENAI_API_KEY) {
-    console.warn(
-      "OPENAI_API_KEY is not configured; skipping sample playlist logging.",
-    );
-    return;
-  }
+  async function handleGenerate(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedPrompt = prompt.trim();
 
-  try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a helpful assistant that turns a short mood description into a concise numbered playlist of 5 songs including artist names. Respond with only the numbered list.",
-          },
-          {
-            role: "user",
-            content: SAMPLE_PROMPT,
-          },
-        ],
-        temperature: 0.7,
-        max_tokens: 300,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(
-        "Failed to fetch sample playlist from OpenAI:",
-        response.status,
-        errorText,
-      );
+    if (!trimmedPrompt) {
+      setError("Please describe your mood before generating.");
       return;
     }
 
-    const data = await response.json();
-    const content = data?.choices?.[0]?.message?.content?.trim();
+    setError(null);
+    setIsLoading(true);
+    setLastPrompt(trimmedPrompt);
 
-    if (content) {
-      console.log("Sample playlist for prompt:", SAMPLE_PROMPT);
-      console.log(content);
-    } else {
-      console.log("OpenAI returned no content for the sample playlist prompt.");
+    try {
+      const response = await fetch("/api/generate-playlist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ prompt: trimmedPrompt }),
+      });
+
+      const data = (await response.json()) as
+        | PlaylistResult
+        | { error?: string };
+
+      if (!response.ok) {
+        throw new Error(data?.error ?? "Failed to generate playlist.");
+      }
+
+      setResult(data as PlaylistResult);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unexpected error from the server.",
+      );
+    } finally {
+      setIsLoading(false);
     }
-  } catch (error) {
-    console.error("Error while requesting sample playlist from OpenAI:", error);
   }
-}
-
-export default async function Home() {
-  await logSamplePlaylist();
 
   return (
     <div className={`${fredoka.className} relative min-h-screen overflow-hidden bg-[#2D55CC] text-white`}>
@@ -122,25 +119,34 @@ export default async function Home() {
                 words.
               </p>
 
-              <div className="relative flex flex-wrap items-center gap-4">
-                {/* Floating CTA */}
-                <motion.button
-                  className="rounded-full bg-[#FAAB33] px-6 py-3 text-sm font-semibold text-[#0b1020]
-                             shadow-xl shadow-[#FAAB33]/20 transition hover:bg-[#F99244]"
-                  animate={{ x: [0, 4, 0, -4, 0], y: [0, -3, 0, 2, 0], rotate: [0, 0.6, 0, -0.6, 0] }}
-                  transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.98 }}
+              <div className="relative flex w-full flex-col gap-3">
+                <form
+                  onSubmit={handleGenerate}
+                  className="flex w-full flex-col gap-3 sm:flex-row"
                 >
-                  Generate a playlist
-                </motion.button>
-
-                <button className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold transition hover:border-[#FAAB33]">
-                  View sample mix
-                </button>
-                <p className="text-xs uppercase text-white/65">
-                  Plain text prompts – Spotify magic
-                </p>
+                  <input
+                    value={prompt}
+                    onChange={(event) => setPrompt(event.target.value)}
+                    placeholder="Describe your mood..."
+                    className="w-full rounded-md border border-white/25 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/60 focus:border-[#FAAB33] focus:outline-none focus:ring-2 focus:ring-[#FAAB33]"
+                    aria-label="Mood description"
+                    disabled={isLoading}
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-[#FAAB33] px-6 py-3 text-sm font-semibold text-[#0b1020] transition hover:bg-[#F99244] disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Generating..." : "Generate"}
+                  </button>
+                </form>
+                {error ? (
+                  <p className="text-sm text-[#FA7080]">{error}</p>
+                ) : (
+                  <p className="text-xs uppercase text-white/65">
+                    Temporary input – powered by OpenAI
+                  </p>
+                )}
               </div>
             </div>
 
@@ -153,7 +159,9 @@ export default async function Home() {
                     User prompt
                   </span>
                   <p className="mt-3 text-sm text-white/90">
-                    &quot;Low-key R&amp;B tracks for a rainy Sunday afternoon.&quot;
+                    {lastPrompt
+                      ? `“${lastPrompt}”`
+                      : "Waiting for a mood description..."}
                   </p>
                 </div>
 
@@ -167,23 +175,50 @@ export default async function Home() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-semibold">Spotify playlist</p>
-                      <p className="text-xs text-white/70">Generating playlist...</p>
+                      <p className="text-xs text-white/70">
+                        {isLoading
+                          ? "Talking to OpenAI..."
+                          : result
+                            ? "Parameters ready"
+                            : "Awaiting input"}
+                      </p>
                     </div>
                     <span className="rounded-full bg-[#487BE3]/20 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-[#487BE3]">
-                      In progress
+                      {isLoading ? "In progress" : result ? "Complete" : "Idle"}
                     </span>
                   </div>
-                  <ol className="mt-4 space-y-3 text-sm text-white/90">
-                    {playlistPreview.map((track) => (
-                      <li
-                        key={track}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
-                      >
-                        <span>{track}</span>
-                        <span className="text-xs font-semibold text-[#FAF082]">Selecting</span>
-                      </li>
-                    ))}
-                  </ol>
+                  {result ? (
+                    <div className="mt-4 space-y-5 text-xs text-white/90">
+                      <div>
+                        <p className="font-semibold uppercase tracking-[0.3em] text-[#FAAB33]">
+                          Step 1 Signals
+                        </p>
+                        <pre className="mt-2 max-h-40 overflow-auto rounded-xl border border-white/10 bg-[#0b1020]/50 p-3 font-mono text-[11px] leading-relaxed text-white/80">
+                          {JSON.stringify(result.signals, null, 2)}
+                        </pre>
+                      </div>
+                      <div>
+                        <p className="font-semibold uppercase tracking-[0.3em] text-[#FAAB33]">
+                          Step 2 Parameters
+                        </p>
+                        <pre className="mt-2 max-h-40 overflow-auto rounded-xl border border-white/10 bg-[#0b1020]/50 p-3 font-mono text-[11px] leading-relaxed text-white/80">
+                          {JSON.stringify(result.params, null, 2)}
+                        </pre>
+                      </div>
+                    </div>
+                  ) : (
+                    <ol className="mt-4 space-y-3 text-sm text-white/90">
+                      {playlistPreview.map((track) => (
+                        <li
+                          key={track}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"
+                        >
+                          <span>{track}</span>
+                          <span className="text-xs font-semibold text-[#FAF082]">Selecting</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
               </div>
             </div>
