@@ -1,10 +1,12 @@
+'use client';
 import LoginButton from "@components/LoginButton"
 import YouTubeMusicAuthButton from "@components/YouTubeMusicAuthButton"
 import { motion } from "framer-motion"
 import { Fredoka } from 'next/font/google'
 const fredoka = Fredoka({
-  subsets: ['latin'],
-  display: 'swap',
+   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
 })
 export default function Home() {
   const playlistPreview = [
