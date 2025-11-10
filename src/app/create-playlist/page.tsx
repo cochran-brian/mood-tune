@@ -15,7 +15,16 @@ export default function CreatePlaylistPage() {
   const [mood, setMood] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<any | null>(null);
+  type PlaylistTrack = {
+    name?: string;
+    artist?: string;
+  };
+
+  type PlaylistResponse = {
+    tracks?: PlaylistTrack[];
+  };
+
+  const [result, setResult] = useState<PlaylistResponse | null>(null);
 
   const moodSuggestions = [
     "Energetic morning workout",
@@ -38,23 +47,23 @@ export default function CreatePlaylistPage() {
     setError(null);
     
     try {
-      // Simulate API call - replace with your actual API endpoint
       const response = await fetch("/api/generate-playlist", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ mood: mood.trim() }),
+        body: JSON.stringify({ prompt: mood.trim() }),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to generate playlist");
+        const data = (await response.json()) as { error?: string };
+        throw new Error(data?.error ?? "Failed to generate playlist");
       }
 
-      const data = await response.json();
+      const data: PlaylistResponse = await response.json();
       setResult(data);
-    } catch (err: any) {
-      setError(err.message || "Something went wrong");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -219,7 +228,7 @@ export default function CreatePlaylistPage() {
               {/* Playlist Header */}
               <div className="text-center">
                 <h2 className="text-2xl font-semibold mb-2">Your Playlist is Ready! 🎵</h2>
-                <p className="text-white/70">Based on your mood: "{mood}"</p>
+                <p className="text-white/70">Based on your mood: &ldquo;{mood}&rdquo;</p>
               </div>
 
               {/* Playlist Preview Card */}
@@ -240,7 +249,7 @@ export default function CreatePlaylistPage() {
                   {/* Track List */}
                   {result.tracks && (
                     <div className="space-y-3">
-                      {result.tracks.slice(0, 5).map((track: any, index: number) => (
+                      {result.tracks.slice(0, 5).map((track: PlaylistTrack, index: number) => (
                         <div
                           key={index}
                           className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3"

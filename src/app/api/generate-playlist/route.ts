@@ -20,6 +20,8 @@ export async function POST(request: NextRequest) {
       allowlist: Array.isArray(allowlist) ? allowlist : undefined,
     });
 
+    console.log("Generated playlist parameters", result);
+
     return NextResponse.json(result);
   } catch (error) {
     console.error("Failed to generate playlist parameters", error);
