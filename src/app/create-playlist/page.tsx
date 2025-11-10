@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Fredoka } from "next/font/google";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -12,9 +13,12 @@ const fredoka = Fredoka({
 
 export default function CreatePlaylistPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [mood, setMood] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [topTracks, setTopTracks] = useState<any[]>([]);
+  const [fetchingTracks, setFetchingTracks] = useState(true);
   type PlaylistTrack = {
     name?: string;
     artist?: string;
@@ -37,6 +41,31 @@ export default function CreatePlaylistPage() {
 
   const emojiChips = ["😊", "🎉", "😴", "😢", "😌", "💪", "🌧️", "☀️"];
 
+  // Fetch user's top tracks when the page loads
+  useEffect(() => {
+    async function loadTopTracks() {
+      if (!session) {
+        setFetchingTracks(false);
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/top-tracks");
+        if (response.ok) {
+          const data = await response.json();
+          setTopTracks(data.tracks || []);
+          console.log(`Loaded ${data.tracks?.length || 0} top tracks for personalization`);
+        }
+      } catch (err) {
+        console.error("Failed to load top tracks:", err);
+      } finally {
+        setFetchingTracks(false);
+      }
+    }
+
+    loadTopTracks();
+  }, [session]);
+
   async function handleGeneratePlaylist() {
     if (!mood.trim()) {
       setError("Please describe your mood first!");
@@ -52,7 +81,10 @@ export default function CreatePlaylistPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ prompt: mood.trim() }),
+        body: JSON.stringify({ 
+          prompt: mood.trim(),
+          topTracks: topTracks.slice(0, 100) // Send top 100 tracks
+        }),
       });
 
       if (!response.ok) {

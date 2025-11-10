@@ -4,9 +4,10 @@ import { generatePlaylistParameters } from "@/lib/llm/generatePlaylist";
 
 export async function POST(request: NextRequest) {
   try {
-    const { prompt, allowlist } = (await request.json()) as {
+    const { prompt, allowlist, topTracks } = (await request.json()) as {
       prompt?: string;
       allowlist?: string[];
+      topTracks?: any[];
     };
 
     if (!prompt || typeof prompt !== "string") {
@@ -18,6 +19,7 @@ export async function POST(request: NextRequest) {
 
     const result = await generatePlaylistParameters(prompt, {
       allowlist: Array.isArray(allowlist) ? allowlist : undefined,
+      topTracks: Array.isArray(topTracks) ? topTracks : undefined,
     });
 
     console.log("Generated playlist parameters", result);
