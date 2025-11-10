@@ -1,4 +1,14 @@
-import LoginButton from "@components/LoginButton"
+"use client";
+
+import { Fredoka } from "next/font/google";
+import { motion } from "framer-motion";
+import LoginButton from "@components/LoginButton";
+import { useRouter } from "next/navigation";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 export default function Home() {
   const playlistPreview = [
@@ -6,6 +16,7 @@ export default function Home() {
     "2. PRIDE.",
     "3. Open Arms (feat. Travis Scott)",
   ];
+const router = useRouter();
 
   return (
     <div className={`${fredoka.className} relative min-h-screen overflow-hidden bg-[#2D55CC] text-white`}>
@@ -61,11 +72,12 @@ export default function Home() {
                 {/* Floating CTA */}
                 <motion.button
                   className="rounded-full bg-[#FAAB33] px-6 py-3 text-sm font-semibold text-[#0b1020]
-                             shadow-xl shadow-[#FAAB33]/20 transition hover:bg-[#F99244]"
+                            shadow-xl shadow-[#FAAB33]/20 transition hover:bg-[#F99244]"
                   animate={{ x: [0, 4, 0, -4, 0], y: [0, -3, 0, 2, 0], rotate: [0, 0.6, 0, -0.6, 0] }}
                   transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}
+                  onClick={() => router.push("/create-playlist")}
                 >
                   Generate a playlist
                 </motion.button>
