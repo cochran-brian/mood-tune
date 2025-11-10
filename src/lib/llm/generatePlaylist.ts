@@ -63,7 +63,7 @@ function ensureContent(data: ChatCompletionResponse, step: string): string {
   return content;
 }
 
-function parseJson<T extends JsonValue>(raw: string, step: string): T {
+function parseJson<T>(raw: string, step: string): T {
   try {
     return JSON.parse(raw) as T;
   } catch (error) {
