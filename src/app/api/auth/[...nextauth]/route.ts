@@ -2,7 +2,7 @@ import NextAuth from "next-auth/next";
 import { type NextAuthOptions } from "next-auth";
 import SpotifyProvider from 'next-auth/providers/spotify';
 
-const options: NextAuthOptions = {
+export const options: NextAuthOptions = {
     // authentication method (ex: OAuth or manual auth mechanism)
     providers: [  
         SpotifyProvider({
