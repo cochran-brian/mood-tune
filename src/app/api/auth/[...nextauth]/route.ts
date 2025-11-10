@@ -2,12 +2,12 @@ import NextAuth from "next-auth/next";
 import { type NextAuthOptions } from "next-auth";
 import SpotifyProvider from 'next-auth/providers/spotify';
 
-export const options: NextAuthOptions = {
+export const authOptions: NextAuthOptions = {
     // authentication method (ex: OAuth or manual auth mechanism)
     providers: [  
         SpotifyProvider({
             authorization:
-                'https://accounts.spotify.com/authorize?scope=user-read-email,playlist-read-private,playlist-modify-private,playlist-modify-public',
+                'https://accounts.spotify.com/authorize?scope=user-read-email,playlist-read-private,playlist-modify-private,playlist-modify-public,user-top-read',
             clientId: process.env.SPOTIFY_CLIENT_ID || '',
             clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
         }),
@@ -34,7 +34,7 @@ export const options: NextAuthOptions = {
 }
 
 
-const handler = NextAuth(options);
+const handler = NextAuth(authOptions);
 
 
 export { handler as GET, handler as POST };
