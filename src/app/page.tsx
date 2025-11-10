@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Fredoka } from "next/font/google";
 import { motion } from "framer-motion";
 import LoginButton from "@components/LoginButton";
+import type { Step1Signals, Step2Params } from "@/lib/llm/prompts";
 import { useRouter } from "next/navigation";
 
 const fredoka = Fredoka({
