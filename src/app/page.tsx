@@ -1,9 +1,22 @@
+"use client";
+
+import { Fredoka } from "next/font/google";
+import { motion } from "framer-motion";
+import LoginButton from "@components/LoginButton";
+import { useRouter } from "next/navigation";
+
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export default function Home() {
   const playlistPreview = [
     "1. Best Part (feat. H.E.R.)",
     "2. PRIDE.",
     "3. Open Arms (feat. Travis Scott)",
   ];
+const router = useRouter();
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
@@ -32,12 +45,7 @@ export default function Home() {
             </a> */}
           {/* </nav> */}
           <div className="flex items-center gap-3">
-            <button className="rounded-md border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-emerald-400">
-              Log in
-            </button>
-            <button className="rounded-md bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 shadow-md transition hover:bg-emerald-300">
-              Sign up
-            </button>
+            <LoginButton />
           </div>
         </header>
 
@@ -50,8 +58,18 @@ export default function Home() {
               <p className="max-w-xl text-lg text-slate-300">
                 Describe your vibe in plain text and let ChatGPT translate your mood into a fresh Spotify playlist. From late-night focus to weekend hype, every mix starts with your words.
               </p>
-              <div className="flex flex-wrap items-center gap-4">
-                <button className="rounded-full bg-emerald-400 px-6 py-3 text-sm font-semibold text-slate-950 shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-300">
+
+              <div className="relative flex flex-wrap items-center gap-4">
+                {/* Floating CTA */}
+                <motion.button
+                  className="rounded-full bg-[#FAAB33] px-6 py-3 text-sm font-semibold text-[#0b1020]
+                            shadow-xl shadow-[#FAAB33]/20 transition hover:bg-[#F99244]"
+                  animate={{ x: [0, 4, 0, -4, 0], y: [0, -3, 0, 2, 0], rotate: [0, 0.6, 0, -0.6, 0] }}
+                  transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => router.push("/create-playlist")}
+                >
                   Generate a playlist
                 </button>
                 <button className="rounded-full border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-100 transition hover:border-emerald-400">
