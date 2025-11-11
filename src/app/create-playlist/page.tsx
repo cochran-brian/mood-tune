@@ -20,15 +20,23 @@ export default function CreatePlaylistPage() {
   const [topTracks, setTopTracks] = useState<any[]>([]);
   const [fetchingTracks, setFetchingTracks] = useState(true);
   type PlaylistTrack = {
+    id: string;
     name?: string;
     artist?: string;
+    uri: string;
+    album?: string;
+    albumArt?: string;
+    external_url?: string;
   };
 
   type PlaylistResponse = {
     tracks?: PlaylistTrack[];
+    mood_summary?: string;
   };
 
   const [result, setResult] = useState<PlaylistResponse | null>(null);
+  const [playlistUrl, setPlaylistUrl] = useState<string | null>(null);
+  const [creatingPlaylist, setCreatingPlaylist] = useState(false);
 
   const moodSuggestions = [
     "Energetic morning workout",
@@ -74,8 +82,11 @@ export default function CreatePlaylistPage() {
 
     setLoading(true);
     setError(null);
+    setResult(null);
+    setPlaylistUrl(null);
     
     try {
+      // Generate playlist: OpenAI recommends songs, then we search for them on Spotify
       const response = await fetch("/api/generate-playlist", {
         method: "POST",
         headers: {
@@ -83,7 +94,7 @@ export default function CreatePlaylistPage() {
         },
         body: JSON.stringify({ 
           prompt: mood.trim(),
-          topTracks: topTracks.slice(0, 100) // Send top 100 tracks
+          topTracks: topTracks.slice(0, 100) // Send top 100 tracks for personalization
         }),
       });
 
@@ -93,11 +104,53 @@ export default function CreatePlaylistPage() {
       }
 
       const data: PlaylistResponse = await response.json();
+      console.log("Generated playlist with tracks:", data);
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleOpenInSpotify() {
+    if (!result || !result.tracks || result.tracks.length === 0) {
+      setError("No tracks available to create playlist");
+      return;
+    }
+
+    setCreatingPlaylist(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/create-spotify-playlist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: `Mood Tune: ${mood.slice(0, 50)}`,
+          description: `Playlist created from mood: "${mood}"`,
+          tracks: result.tracks.map(track => ({ uri: track.uri })),
+        }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json()) as { error?: string };
+        throw new Error(data?.error ?? "Failed to create playlist");
+      }
+
+      const data = await response.json();
+      setPlaylistUrl(data.playlistUrl);
+      
+      // Open the playlist in a new tab
+      if (data.playlistUrl) {
+        window.open(data.playlistUrl, "_blank");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create playlist in Spotify");
+    } finally {
+      setCreatingPlaylist(false);
     }
   }
 
@@ -261,6 +314,9 @@ export default function CreatePlaylistPage() {
               <div className="text-center">
                 <h2 className="text-2xl font-semibold mb-2">Your Playlist is Ready! 🎵</h2>
                 <p className="text-white/70">Based on your mood: &ldquo;{mood}&rdquo;</p>
+                {result.mood_summary && (
+                  <p className="text-sm text-white/60 mt-1 italic">{result.mood_summary}</p>
+                )}
               </div>
 
               {/* Playlist Preview Card */}
@@ -304,20 +360,40 @@ export default function CreatePlaylistPage() {
 
                   {/* Action Buttons */}
                   <div className="flex gap-3 mt-6">
-                    <button className="flex-1 rounded-full bg-[#1DB954] px-4 py-3 text-sm font-semibold transition hover:bg-[#1ed760]">
-                      Open in Spotify
+                    <button 
+                      onClick={handleOpenInSpotify}
+                      disabled={creatingPlaylist}
+                      className="flex-1 rounded-full bg-[#1DB954] px-4 py-3 text-sm font-semibold transition hover:bg-[#1ed760] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {creatingPlaylist ? (
+                        <span className="flex items-center justify-center gap-2">
+                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                          Creating...
+                        </span>
+                      ) : playlistUrl ? (
+                        "Open in Spotify ✓"
+                      ) : (
+                        "Save to Spotify"
+                      )}
                     </button>
                     <button 
                       onClick={() => {
                         setMood("");
                         setResult(null);
                         setError(null);
+                        setPlaylistUrl(null);
                       }}
                       className="rounded-full border border-white/30 px-4 py-3 text-sm font-semibold transition hover:border-[#FAAB33]"
                     >
                       Create Another
                     </button>
                   </div>
+                  
+                  {playlistUrl && (
+                    <p className="text-center text-sm text-green-300 mt-2">
+                      ✓ Playlist saved to your Spotify account!
+                    </p>
+                  )}
                 </div>
               </div>
             </motion.div>
