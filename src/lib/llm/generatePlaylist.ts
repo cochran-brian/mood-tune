@@ -93,7 +93,7 @@ async function callOpenAI(payload: object) {
 
 export async function generatePlaylistParameters(
   moodInput: string,
-  options?: { allowlist?: string[] },
+  options?: { allowlist?: string[]; topTracks?: any[] },
 ): Promise<GeneratePlaylistResult> {
   const trimmedMood = moodInput.trim();
 
@@ -107,7 +107,7 @@ export async function generatePlaylistParameters(
       { role: "user", content: example.user },
       { role: "assistant", content: JSON.stringify(example.json) },
     ]),
-    { role: "user", content: makeStep1UserMessage(trimmedMood) },
+    { role: "user", content: makeStep1UserMessage(trimmedMood, options?.topTracks) },
   ];
 
   const step1Response = await callOpenAI({

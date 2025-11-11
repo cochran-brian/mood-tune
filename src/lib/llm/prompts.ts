@@ -31,12 +31,13 @@ You are a music mood mapper for a web app.
 Goal: Convert ANY short user input (text, emojis, slang, any language) into normalized musical intent.
 
 Instructions:
-- Interpret emotion, intensity, and context (activity, time of day, social vs solo) from the user’s input.
+- Interpret emotion, intensity, and context (activity, time of day, social vs solo) from the user's input.
 - Handle emojis and non-English text. Translate concepts internally, but do not return translations.
 - Produce compact, practical targets for music search: 
   - valence (0–1, sad→happy), energy (0–1), danceability (0–1), acousticness (0–1), tempo_bpm (50–200).
 - Suggest broad genres only (not niche micro-genres). 
 - If the user implies constraints (e.g., "no vocals"), reflect that in keywords and targets (e.g., high acousticness, low energy).
+- PERSONALIZATION: If the user input includes personalization data (favorite genres, artists, top tracks), use it to inform genre selection and audio targets. Blend the user's mood with their established taste preferences.
 - Be conservative; avoid extreme values unless strongly implied.
 - If input is unclear, infer the most likely vibe and add a short rationale.
 - Output MUST be strict JSON matching the schema. No extra text.
@@ -119,7 +120,71 @@ export const STEP1_FEWSHOTS = [
   }
 ] as const;
 
-export const makeStep1UserMessage = (moodInput: string) => moodInput;
+export const makeStep1UserMessage = (moodInput: string, topTracks?: any[]) => {
+  if (!topTracks || topTracks.length === 0) {
+    return moodInput;
+  }
+
+  // Extract key insights from user's top tracks
+  const topArtists = new Map<string, number>();
+  const allGenres = new Map<string, number>();
+  
+  topTracks.forEach((track) => {
+    // Count artist occurrences
+    if (track.artist) {
+      topArtists.set(track.artist, (topArtists.get(track.artist) || 0) + 1);
+    }
+    
+    // Count genre occurrences
+    if (track.genres && Array.isArray(track.genres)) {
+      track.genres.forEach((genre: string) => {
+        allGenres.set(genre, (allGenres.get(genre) || 0) + 1);
+      });
+    }
+  });
+
+  // Get top 10 artists
+  const sortedArtists = Array.from(topArtists.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([artist]) => artist);
+
+  // Get top 8 genres
+  const sortedGenres = Array.from(allGenres.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([genre]) => genre);
+
+  // Get some example track names from top 20
+  const topTrackNames = topTracks
+    .slice(0, 20)
+    .map((t) => t.name)
+    .filter(Boolean);
+
+  // Build personalized context
+  const contextParts: string[] = [];
+  
+  if (sortedGenres.length > 0) {
+    contextParts.push(`User's favorite genres: ${sortedGenres.join(", ")}`);
+  }
+  
+  if (sortedArtists.length > 0) {
+    contextParts.push(`User's top artists: ${sortedArtists.join(", ")}`);
+  }
+  
+  if (topTrackNames.length > 0) {
+    contextParts.push(`User's top tracks include: ${topTrackNames.slice(0, 10).join(", ")}`);
+  }
+
+  const personalizedContext = contextParts.join("\n");
+
+  // Combine mood input with personalized context
+  return `${moodInput}
+
+---
+PERSONALIZATION DATA (use this to tailor recommendations to the user's taste):
+${personalizedContext}`;
+};
 
 export const STEP2_SYSTEM = `
 You convert normalized mood targets into playlist-generation parameters for a streaming API.
