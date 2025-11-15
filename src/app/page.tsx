@@ -1,14 +1,17 @@
+'use client';
+import LoginButton from "@components/LoginButton"
+import YouTubeMusicAuthButton from "@components/YouTubeMusicAuthButton"
+import { motion } from "framer-motion"
+import { Fredoka } from 'next/font/google'
+const fredoka = Fredoka({
+   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
+})
 "use client";
 
-import { motion } from "framer-motion";
-import { Fredoka } from "next/font/google";
 import { useRouter } from "next/navigation";
 import LoginButton from "@components/LoginButton";
-
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 const playlistPreview = [
   "1. Best Part (feat. H.E.R.)",
@@ -37,7 +40,8 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3">
             <LoginButton />
-          </div>
+            <YouTubeMusicAuthButton />
+            </div>
         </header>
 
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-16 px-6 pb-20 pt-12 sm:px-10">
