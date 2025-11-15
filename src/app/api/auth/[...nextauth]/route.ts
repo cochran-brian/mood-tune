@@ -2,16 +2,39 @@
 import NextAuth, { type NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 
-// DEBUG: Check environment variables
-console.log('🔍 === NextAuth Environment Check ===');
-console.log('GOOGLE_CLIENT_ID:', process.env.GOOGLE_CLIENT_ID ? '✅ SET' : '❌ MISSING');
-console.log('GOOGLE_CLIENT_SECRET:', process.env.GOOGLE_CLIENT_SECRET ? '✅ SET' : '❌ MISSING');
-console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL || '❌ MISSING');
-console.log('NEXTAUTH_SECRET:', process.env.NEXTAUTH_SECRET ? '✅ SET' : '❌ MISSING');
-console.log('Client ID:', process.env.GOOGLE_CLIENT_ID);
-console.log('Client Secret length:', process.env.GOOGLE_CLIENT_SECRET);
-console.log('NextAuth URL:', process.env.NEXTAUTH_URL);
-console.log('====================================');
+export const authOptions: NextAuthOptions = {
+    // authentication method (ex: OAuth or manual auth mechanism)
+    providers: [  
+        SpotifyProvider({
+            authorization:
+                'https://accounts.spotify.com/authorize?scope=user-read-email,playlist-read-private,playlist-modify-private,playlist-modify-public,user-top-read',
+            clientId: process.env.SPOTIFY_CLIENT_ID || '',
+            clientSecret: process.env.SPOTIFY_CLIENT_SECRET || '',
+        }),
+    ],
+    pages: {
+        signIn:"/", // sign in happens at landing page
+        signOut:"/",
+        error:"/",  // if error occurs, redirect back to homepage
+    },
+    callbacks: {
+        async jwt({ token, account }) {
+            if(account){
+                token.access_token = account.access_token;
+            }
+            return token;
+        },
+        async session({ session, token }) {
+            return {
+                ...session,
+                token
+            };
+        },
+    }
+}
+
+
+const handler = NextAuth(authOptions);
 
 export const authOptions: NextAuthOptions = {
   providers: [
