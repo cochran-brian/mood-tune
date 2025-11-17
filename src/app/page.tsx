@@ -8,10 +8,8 @@ const fredoka = Fredoka({
   weight: ["400", "500", "600", "700"],
   display: "swap"
 })
-"use client";
 
 import { useRouter } from "next/navigation";
-import LoginButton from "@components/LoginButton";
 
 const playlistPreview = [
   "1. Best Part (feat. H.E.R.)",

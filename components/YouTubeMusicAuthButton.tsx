@@ -10,11 +10,10 @@ export default function YouTubeMusicAuthButton() {
     
     try {
       console.log('2. Calling signIn with Google provider...');
-      const result = await signIn('google');
-    //    { 
-    //     // callbackUrl: "/create-playlist",
-    //     // redirect: true
-    //   });
+      const result = await signIn('google', { 
+        callbackUrl: "/create-playlist",
+        redirect: false
+      });
       
       console.log('3. Sign in result:', result);
       
