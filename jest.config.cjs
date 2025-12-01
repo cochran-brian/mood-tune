@@ -9,4 +9,7 @@ module.exports = {
     "^src/(.*)$": "<rootDir>/src/$1",
   },
   clearMocks: true,
+  coveragePathIgnorePatterns: [
+    "<rootDir>/src/app/api/auth/\\[\\.\\.\\.nextauth\\]/route.ts",
+  ],
 };

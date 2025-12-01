@@ -156,4 +156,59 @@ describe("generatePlaylistParameters", () => {
       "OpenAI request failed with status 500: boom",
     );
   });
+
+  it("throws when OPENAI_API_KEY is missing", async () => {
+    process.env = { ...originalEnv };
+    delete process.env.OPENAI_API_KEY;
+
+    await expect(generatePlaylistParameters("missing env")).rejects.toThrow(
+      "OPENAI_API_KEY is not configured",
+    );
+  });
+
+  it("throws when OpenAI returns no content for step 1", async () => {
+    process.env = { ...originalEnv, OPENAI_API_KEY: "test-key" };
+    fetchMock.mockResolvedValueOnce(
+      mockResponse({
+        choices: [{ message: { content: null } }],
+      }),
+    );
+
+    await expect(generatePlaylistParameters("blank content")).rejects.toThrow(
+      "OpenAI returned no content for step 1",
+    );
+  });
+
+  it("throws when step 2 returns invalid JSON", async () => {
+    const signals = {
+      keywords: ["calm"],
+      context: "focus",
+      genres: ["ambient"],
+      targets: {
+        valence: 0.5,
+        energy: 0.3,
+        danceability: 0.4,
+        acousticness: 0.7,
+        tempo_bpm: 80,
+      },
+      confidence: 0.7,
+      notes: "focus",
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        mockResponse({
+          choices: [{ message: { content: JSON.stringify(signals) } }],
+        }),
+      )
+      .mockResolvedValueOnce(
+        mockResponse({
+          choices: [{ message: { content: "{invalid-json" } }],
+        }),
+      );
+
+    await expect(generatePlaylistParameters("bad json")).rejects.toThrow(
+      /Failed to parse JSON for step 2/i,
+    );
+  });
 });
