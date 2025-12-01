@@ -37,9 +37,6 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account }) {
       console.log("🔍 SIGN IN CALLBACK - User:", user?.email);
       console.log("🔍 SIGN IN CALLBACK - Account provider:", account?.provider);
-    async signIn({ user, account }) {
-      console.log("🔍 SIGN IN CALLBACK - User:", user?.email);
-      console.log("🔍 SIGN IN CALLBACK - Account provider:", account?.provider);
       return true;
     },
     
