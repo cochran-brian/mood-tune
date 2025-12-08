@@ -1,5 +1,6 @@
 'use client';
 import LoginButton from "@components/LoginButton"
+import LogoutButton from "@components/LogoutButton"
 import YouTubeMusicAuthButton from "@components/YouTubeMusicAuthButton"
 import { motion } from "framer-motion"
 import { Fredoka } from 'next/font/google'
@@ -46,7 +47,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <LoginButton />
+            {status === "authenticated" ? <LogoutButton /> : <LoginButton />}
             <YouTubeMusicAuthButton />
             </div>
         </header>
