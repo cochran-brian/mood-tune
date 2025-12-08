@@ -13,7 +13,7 @@ const fredoka = Fredoka({
 
 export default function CreatePlaylistPage() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [mood, setMood] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +48,12 @@ export default function CreatePlaylistPage() {
   ];
 
   const emojiChips = ["😊", "🎉", "😴", "😢", "😌", "💪", "🌧️", "☀️"];
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace("/");
+    }
+  }, [status, router]);
 
   // Fetch user's top tracks when the page loads
   useEffect(() => {

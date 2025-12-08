@@ -3,6 +3,7 @@ import LoginButton from "@components/LoginButton"
 import YouTubeMusicAuthButton from "@components/YouTubeMusicAuthButton"
 import { motion } from "framer-motion"
 import { Fredoka } from 'next/font/google'
+import { signIn, useSession } from "next-auth/react"
 const fredoka = Fredoka({
    subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -19,6 +20,14 @@ const playlistPreview = [
 
 export default function Home() {
   const router = useRouter();
+  const { status } = useSession();
+
+  const handleGenerateClick = () => {
+    if (status !== "authenticated") {
+      return signIn("spotify");
+    }
+    router.push("/create-playlist");
+  };
 
   return (
     <div className={`${fredoka.className} relative min-h-screen overflow-hidden bg-[#2D55CC] text-white`}>
@@ -65,7 +74,7 @@ export default function Home() {
                   transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => router.push("/create-playlist")}
+                  onClick={handleGenerateClick}
                 >
                   Generate a playlist
                 </motion.button>
