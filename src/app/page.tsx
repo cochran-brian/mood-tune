@@ -79,7 +79,10 @@ export default function Home() {
                 >
                   Generate a playlist
                 </motion.button>
-                <button className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:border-white">
+                <button
+                  className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:border-white"
+                  onClick={() => router.push("/sample-playlist")}
+                >
                   View sample mix
                 </button>
                 <p className="text-xs uppercase text-white/65">Plain text prompts · Spotify magic</p>
