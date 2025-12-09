@@ -2,6 +2,7 @@ export interface SpotifySearchTrack {
   id: string;
   name: string;
   uri: string;
+  explicit: boolean;
   artists: Array<{
     id: string;
     name: string;

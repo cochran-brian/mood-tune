@@ -24,9 +24,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { prompt, topTracks } = (await request.json()) as {
+    const { prompt, topTracks, nonExplicitOnly } = (await request.json()) as {
       prompt?: string;
       topTracks?: any[];
+      nonExplicitOnly?: boolean;
     };
 
     if (!prompt || typeof prompt !== "string") {
@@ -51,8 +52,15 @@ export async function POST(request: NextRequest) {
 
     console.log(`Found ${foundTracks.length} out of ${recommendations.songs.length} recommended tracks on Spotify`);
 
+    // Filter out explicit tracks if requested
+    let filteredTracks = foundTracks;
+    if (nonExplicitOnly) {
+      filteredTracks = foundTracks.filter((track) => !track.explicit);
+      console.log(`Filtered to ${filteredTracks.length} non-explicit tracks (removed ${foundTracks.length - filteredTracks.length} explicit tracks)`);
+    }
+
     // Format the tracks for the frontend
-    const formattedTracks = foundTracks.map((track) => ({
+    const formattedTracks = filteredTracks.map((track) => ({
       id: track.id,
       name: track.name,
       artist: track.artists.map((artist) => artist.name).join(", "),
