@@ -20,6 +20,7 @@ export default function CreatePlaylistPage() {
   const [error, setError] = useState<string | null>(null);
   const [topTracks, setTopTracks] = useState<any[]>([]);
   const [fetchingTracks, setFetchingTracks] = useState(true);
+  const [nonExplicitOnly, setNonExplicitOnly] = useState(false);
   type PlaylistTrack = {
     id: string;
     name?: string;
@@ -101,7 +102,8 @@ export default function CreatePlaylistPage() {
         },
         body: JSON.stringify({ 
           prompt: mood.trim(),
-          topTracks: topTracks.slice(0, 100) // Send top 100 tracks for personalization
+          topTracks: topTracks.slice(0, 100), // Send top 100 tracks for personalization
+          nonExplicitOnly: nonExplicitOnly
         }),
       });
 
@@ -241,6 +243,21 @@ export default function CreatePlaylistPage() {
                     placeholder="e.g., 'Upbeat songs for a road trip' or 'Mellow indie for a rainy afternoon'"
                     className="w-full h-32 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/50 resize-none focus:outline-none focus:ring-2 focus:ring-[#FAAB33]/50 focus:border-[#FAAB33]/50 transition"
                   />
+                </div>
+
+                {/* Non-Explicit Toggle */}
+                <div className="flex items-center gap-3">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={nonExplicitOnly}
+                      onChange={(e) => setNonExplicitOnly(e.target.checked)}
+                      className="w-5 h-5 rounded border-white/30 bg-white/10 text-[#FAAB33] focus:ring-2 focus:ring-[#FAAB33]/50 focus:ring-offset-0 cursor-pointer"
+                    />
+                    <span className="text-sm font-semibold text-white/90">
+                      Only include non-explicit songs
+                    </span>
+                  </label>
                 </div>
 
                 {/* Emoji Quick Add */}
