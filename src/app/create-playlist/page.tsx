@@ -5,6 +5,7 @@ import { Fredoka } from "next/font/google";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import LogoutButton from "@components/LogoutButton";
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ const fredoka = Fredoka({
 
 export default function CreatePlaylistPage() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [mood, setMood] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,12 @@ export default function CreatePlaylistPage() {
   ];
 
   const emojiChips = ["😊", "🎉", "😴", "😢", "😌", "💪", "🌧️", "☀️"];
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace("/");
+    }
+  }, [status, router]);
 
   // Fetch user's top tracks when the page loads
   useEffect(() => {
@@ -181,12 +188,15 @@ export default function CreatePlaylistPage() {
             </div>
           </button>
 
-          <button
-            onClick={() => router.push("/")}
-            className="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold transition hover:border-[#FAAB33]"
-          >
-            ← Back to Home
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => router.push("/")}
+              className="rounded-full border border-white/30 px-4 py-2 text-sm font-semibold transition hover:border-[#FAAB33]"
+            >
+              ← Back to Home
+            </button>
+            {status === "authenticated" && <LogoutButton />}
+          </div>
         </header>
 
         {/* ======= MAIN CONTENT ======= */}
