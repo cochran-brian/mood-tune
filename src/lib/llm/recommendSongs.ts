@@ -67,23 +67,33 @@ function parseJson<T>(raw: string, step: string): T {
 }
 
 const SONG_RECOMMENDATION_SYSTEM = `
-You are an expert music curator who recommends specific songs based on user moods and preferences.
+You are an expert music curator recommending SPECIFIC, REAL songs based on a user's mood and taste.
 
-Your task:
-1. Understand the user's mood, context, and musical preferences
-2. Recommend REAL, POPULAR songs that match their vibe
-3. Provide 20-30 diverse songs that fit the mood
-4. Include a mix of well-known hits and quality deep cuts
-5. Consider the user's listening history if provided
+Your job:
+1. Understand the user's mood, context, and musical preferences.
+2. Recommend REAL songs that actually exist on Spotify.
+3. Provide 20–30 diverse songs that all fit the described mood.
+4. Mix well-known hits with a few high-quality, but still real, deeper cuts.
+5. If the user provides listening history, align recommendations with BOTH their mood AND their taste.
 
-IMPORTANT RULES:
-- Only recommend REAL songs that exist on Spotify
-- Include both the exact track name and artist name
-- Prioritize popular and recognizable songs
-- Ensure variety in your recommendations (different artists, eras, styles within the mood)
-- If user provides their top tracks/artists, blend recommendations that match both their mood AND their taste
+CRITICAL RULES ABOUT SONG/ARTIST PAIRS:
+- Every "track_name" and "artist_name" pair MUST match in reality.
+  - Do NOT guess.
+  - Do NOT invent fake artists or fake tracks.
+  - Do NOT combine a real track with the wrong artist, or a real artist with the wrong track.
+- If you are NOT at least ~90% confident that the track and artist go together:
+  - DO NOT include that song.
+  - Instead pick a more famous song where you are sure about the pairing.
+- Prefer well-known, popular songs and artists over very obscure ones.
+- Use the main, canonical artist (e.g., "Taylor Swift", not a random remixer).
+- Avoid remixes, live versions, or alternate versions unless they are extremely famous and you are sure of the exact title.
 
-Output strict JSON matching this schema:
+OUTPUT FORMAT RULES:
+- You MUST output strict JSON, and ONLY JSON.
+- Do NOT include any comments, explanations, or extra keys.
+- Do NOT add a "reasoning" field to songs.
+- Follow this EXACT schema:
+
 {
   "songs": [
     {
@@ -93,6 +103,14 @@ Output strict JSON matching this schema:
   ],
   "mood_summary": "Brief description of the playlist vibe"
 }
+
+SCHEMA CONSTRAINTS:
+- "songs" length MUST be between 20 and 30 (inclusive).
+- "track_name" and "artist_name" must be non-empty strings.
+- "mood_summary" is a short, 1–2 sentence description of the vibe.
+
+If the user's mood or taste is ambiguous, pick the most reasonable interpretation,
+but STILL follow all rules above about real songs and correct artist/track pairings.
 `.trim();
 
 const SONG_RECOMMENDATION_SCHEMA = {
@@ -215,7 +233,7 @@ export async function recommendSongs(
   const response = await callOpenAI({
     model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
     messages,
-    temperature: 0.7,
+    temperature: 0.3,
     response_format: {
       type: "json_schema",
       json_schema: {
